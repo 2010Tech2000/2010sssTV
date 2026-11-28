@@ -47,8 +47,8 @@ public class SettingsActivity extends Activity {
         Button applyCustom = (Button) findViewById(R.id.set_apply_custom_bg);
         save.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ saveSettings(); }});
         reset.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ resetDefaults(); }});
-        if (browseRx != null) browseRx.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ pickDir(REQ_RX_DIR, safeText(mRxDir, StoragePaths.defaultRxImageDir())); }});
-        if (browseTx != null) browseTx.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ pickDir(REQ_TX_DIR, safeText(mTxDir, StoragePaths.defaultTxAudioDir())); }});
+        if (browseRx != null) browseRx.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ pickDir(REQ_RX_DIR, safeText(mRxDir, StoragePaths.defaultRxImageDir(SettingsActivity.this))); }});
+        if (browseTx != null) browseTx.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ pickDir(REQ_TX_DIR, safeText(mTxDir, StoragePaths.defaultTxAudioDir(SettingsActivity.this))); }});
         if (applyCustom != null) applyCustom.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ applyCustomColor(); }});
         load();
 
@@ -132,8 +132,8 @@ public class SettingsActivity extends Activity {
     private void saveSettings() {
         try {
             AppSettings.setAutoSaveRx(this, mAutoSave.isChecked());
-            String rx = StoragePaths.resolveDir(safeText(mRxDir, StoragePaths.defaultRxImageDir()), StoragePaths.defaultRxImageDir()).getAbsolutePath();
-            String tx = StoragePaths.resolveDir(safeText(mTxDir, StoragePaths.defaultTxAudioDir()), StoragePaths.defaultTxAudioDir()).getAbsolutePath();
+            String rx = StoragePaths.resolveDir(safeText(mRxDir, StoragePaths.defaultRxImageDir(this)), StoragePaths.defaultRxImageDir(this)).getAbsolutePath();
+            String tx = StoragePaths.resolveDir(safeText(mTxDir, StoragePaths.defaultTxAudioDir(this)), StoragePaths.defaultTxAudioDir(this)).getAbsolutePath();
             AppSettings.setRxImageDir(this, rx);
             AppSettings.setTxAudioDir(this, tx);
             AppSettings.setGlobalBackground(this, UiTheme.keyForIndex(mBg.getSelectedItemPosition()));
@@ -149,8 +149,8 @@ public class SettingsActivity extends Activity {
     private void resetDefaults() {
         try {
             mAutoSave.setChecked(false);
-            mRxDir.setText(StoragePaths.defaultRxImageDir());
-            mTxDir.setText(StoragePaths.defaultTxAudioDir());
+            mRxDir.setText(StoragePaths.defaultRxImageDir(this));
+            mTxDir.setText(StoragePaths.defaultTxAudioDir(this));
             mBg.setSelection(UiTheme.indexForKey(UiTheme.BG_OLED));
             Toast.makeText(this, R.string.settings_reset, Toast.LENGTH_SHORT).show();
         } catch (Throwable ignore) {}

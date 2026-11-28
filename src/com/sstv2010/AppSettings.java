@@ -28,7 +28,7 @@ public final class AppSettings {
 
     public static String rxImageDir(Context c) {
         String v = prefs(c).getString(KEY_RX_IMAGE_DIR, null);
-        return (v == null || v.length() == 0) ? StoragePaths.defaultRxImageDir() : v;
+        return (v == null || v.length() == 0) ? StoragePaths.defaultRxImageDir(c) : v;
     }
 
     public static void setRxImageDir(Context c, String v) {
@@ -37,7 +37,7 @@ public final class AppSettings {
 
     public static String txAudioDir(Context c) {
         String v = prefs(c).getString(KEY_TX_AUDIO_DIR, null);
-        return (v == null || v.length() == 0) ? StoragePaths.defaultTxAudioDir() : v;
+        return (v == null || v.length() == 0) ? StoragePaths.defaultTxAudioDir(c) : v;
     }
 
     public static void setTxAudioDir(Context c, String v) {

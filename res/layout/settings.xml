@@ -22,19 +22,22 @@
           android:text="@string/settings_title"
           android:textStyle="bold"
           android:textSize="18sp"
-          android:paddingBottom="8dp" />
+          android:paddingBottom="8dp"
+          android:textColor="#FFFFFFFF" />
 
       <CheckBox
           android:id="@+id/set_auto_save_rx"
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
-          android:text="@string/settings_auto_save_rx" />
+          android:text="@string/settings_auto_save_rx"
+          android:textColor="#FFFFFFFF" />
 
       <TextView
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:text="@string/settings_rx_dir"
-          android:paddingTop="10dp" />
+          android:paddingTop="10dp"
+          android:textColor="#FFFFFFFF" />
       <LinearLayout
           android:orientation="horizontal"
           android:layout_width="fill_parent"
@@ -46,24 +49,29 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:ellipsize="start"
-            android:inputType="textUri" />
+            android:inputType="textUri"
+            android:textColor="#FF000000"
+            android:background="#FFFFFFFF" />
         <Button
             android:id="@+id/set_browse_rx"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/browse" />
+            android:text="@string/browse"
+            android:textColor="#FF000000" />
       </LinearLayout>
       <TextView
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:text="@string/settings_rx_dir_hint"
-          android:textSize="11sp" />
+          android:textSize="11sp"
+          android:textColor="#FFAAAAAA" />
 
       <TextView
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:text="@string/settings_tx_dir"
-          android:paddingTop="10dp" />
+          android:paddingTop="10dp"
+          android:textColor="#FFFFFFFF" />
       <LinearLayout
           android:orientation="horizontal"
           android:layout_width="fill_parent"
@@ -75,24 +83,29 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:ellipsize="start"
-            android:inputType="textUri" />
+            android:inputType="textUri"
+            android:textColor="#FF000000"
+            android:background="#FFFFFFFF" />
         <Button
             android:id="@+id/set_browse_tx"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/browse" />
+            android:text="@string/browse"
+            android:textColor="#FF000000" />
       </LinearLayout>
       <TextView
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:text="@string/settings_tx_dir_hint"
-          android:textSize="11sp" />
+          android:textSize="11sp"
+          android:textColor="#FFAAAAAA" />
 
       <TextView
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:text="@string/settings_bg"
-          android:paddingTop="10dp" />
+          android:paddingTop="10dp"
+          android:textColor="#FFFFFFFF" />
       <Spinner
           android:id="@+id/set_bg"
           android:layout_width="fill_parent"
@@ -102,7 +115,8 @@
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:text="@string/settings_custom_bg"
-          android:paddingTop="10dp" />
+          android:paddingTop="10dp"
+          android:textColor="#FFFFFFFF" />
       <LinearLayout
           android:orientation="horizontal"
           android:layout_width="fill_parent"
@@ -114,12 +128,16 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:hint="#RRGGBB or #AARRGGBB"
-            android:inputType="textCapCharacters" />
+            android:inputType="textCapCharacters"
+            android:textColor="#FF000000"
+            android:textColorHint="#FFAAAAAA"
+            android:background="#FFFFFFFF" />
         <Button
             android:id="@+id/set_apply_custom_bg"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/apply" />
+            android:text="@string/apply"
+            android:textColor="#FF000000" />
       </LinearLayout>
 
       <TextView
@@ -128,7 +146,8 @@
           android:layout_height="wrap_content"
           android:text=""
           android:textSize="11sp"
-          android:paddingTop="12dp" />
+          android:paddingTop="12dp"
+          android:textColor="#FFAAAAAA" />
 
     </LinearLayout>
   </ScrollView>
@@ -144,12 +163,14 @@
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:text="@string/settings_reset_btn" />
+        android:text="@string/settings_reset_btn"
+        android:textColor="#FF000000" />
     <Button
         android:id="@+id/set_save"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:text="@string/settings_save_btn" />
+        android:text="@string/settings_save_btn"
+        android:textColor="#FF000000" />
   </LinearLayout>
 </LinearLayout>

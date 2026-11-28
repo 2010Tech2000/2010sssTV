@@ -18,19 +18,22 @@
             android:id="@+id/btn_receive"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
-            android:text="@string/receive" />
+            android:text="@string/receive"
+            android:textColor="#FF000000" />
         <Button
             android:id="@+id/btn_transmit"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="@string/transmit" />
+            android:text="@string/transmit"
+            android:textColor="#FF000000" />
         <Button
             android:id="@+id/btn_settings"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="@string/settings" />
+            android:text="@string/settings"
+            android:textColor="#FF000000" />
     </LinearLayout>
 
     <TextView

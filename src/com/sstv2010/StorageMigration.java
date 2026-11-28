@@ -31,8 +31,8 @@ public final class StorageMigration {
         if (!legacy.exists() || !legacy.isDirectory()) return;
         File[] files = legacy.listFiles();
         if (files == null) return;
-        File rxDir = StoragePaths.resolveDir(AppSettings.rxImageDir(c), StoragePaths.defaultRxImageDir());
-        File txDir = StoragePaths.resolveDir(AppSettings.txAudioDir(c), StoragePaths.defaultTxAudioDir());
+        File rxDir = StoragePaths.resolveDir(AppSettings.rxImageDir(c), StoragePaths.defaultRxImageDir(c));
+        File txDir = StoragePaths.resolveDir(AppSettings.txAudioDir(c), StoragePaths.defaultTxAudioDir(c));
         for (int i = 0; i < files.length; i++) {
             File f = files[i];
             if (f == null || !f.isFile()) continue;

@@ -20,14 +20,6 @@ public final class StoragePaths {
             }
         } catch (Throwable ignore) {}
         try {
-            File base = Environment.getExternalStorageDirectory();
-            if (base != null) {
-                File f = new File(base, "Android/data/" + c.getPackageName() + "/files");
-                ensureDir(f);
-                return f;
-            }
-        } catch (Throwable ignore) {}
-        try {
             File f = c.getFilesDir();
             if (f != null) ensureDir(f);
             return f;
@@ -42,28 +34,32 @@ public final class StoragePaths {
                 if (f != null) { ensureDir(f); return f; }
             }
         } catch (Throwable ignore) {}
-        try {
-            File base = Environment.getExternalStorageDirectory();
-            if (base != null) {
-                File f = new File(base, "Android/data/" + c.getPackageName() + "/cache");
-                ensureDir(f);
-                return f;
-            }
-        } catch (Throwable ignore) {}
         try { return c.getCacheDir(); } catch (Throwable ignore) {}
         return null;
     }
 
-    public static String defaultRxImageDir() {
-        File base = Environment.getExternalStorageDirectory();
-        if (base == null) return "/sdcard/Pictures/SSTV";
-        return new File(new File(base, "Pictures"), "SSTV").getAbsolutePath();
+    public static String defaultRxImageDir(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 23) {
+            File base = Environment.getExternalStorageDirectory();
+            if (base == null) return "/sdcard/Pictures/SSTV";
+            return new File(new File(base, "Pictures"), "SSTV").getAbsolutePath();
+        }
+        File base = appFilesDir(c);
+        File filesDir = (c != null) ? c.getFilesDir() : null;
+        File f = base != null ? new File(base, "rx") : (filesDir != null ? new File(filesDir, "rx") : new File("rx"));
+        return f.getAbsolutePath();
     }
 
-    public static String defaultTxAudioDir() {
-        File base = Environment.getExternalStorageDirectory();
-        if (base == null) return "/sdcard/Music/SSTV";
-        return new File(new File(base, "Music"), "SSTV").getAbsolutePath();
+    public static String defaultTxAudioDir(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 23) {
+            File base = Environment.getExternalStorageDirectory();
+            if (base == null) return "/sdcard/Music/SSTV";
+            return new File(new File(base, "Music"), "SSTV").getAbsolutePath();
+        }
+        File base = appFilesDir(c);
+        File filesDir = (c != null) ? c.getFilesDir() : null;
+        File f = base != null ? new File(base, "tx") : (filesDir != null ? new File(filesDir, "tx") : new File("tx"));
+        return f.getAbsolutePath();
     }
 
     public static File resolveDir(String path, String fallback) {

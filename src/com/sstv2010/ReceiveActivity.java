@@ -80,6 +80,13 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
 
     private void startRx() {
         if (mRunning) return;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                mStatus.setText("Microphone permission required");
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 1001);
+                return;
+            }
+        }
         try { ensureDecoder(RATE); } catch(Throwable t){ mStatus.setText("Decoder init: "+t); return; }
         resetImageState();
         mWavCh = 0; mRunning = true;
@@ -247,7 +254,7 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
     private void saveBitmap(Bitmap bmp, boolean showToastAlways) {
         if (bmp == null) return;
         try {
-            File dir = StoragePaths.resolveDir(AppSettings.rxImageDir(this), StoragePaths.defaultRxImageDir());
+            File dir = StoragePaths.resolveDir(AppSettings.rxImageDir(this), StoragePaths.defaultRxImageDir(this));
             String name = "sstv_rx_" + System.currentTimeMillis() + ".png";
             File f = new File(dir, name);
             FileOutputStream out = new FileOutputStream(f);

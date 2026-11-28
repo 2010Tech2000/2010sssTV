@@ -22,9 +22,9 @@ public class WaveFileOutputContext {
         mFileName = fileName;
         File dir = null;
         try {
-            if (c != null) dir = StoragePaths.resolveDir(AppSettings.txAudioDir(c), StoragePaths.defaultTxAudioDir());
+            if (c != null) dir = StoragePaths.resolveDir(AppSettings.txAudioDir(c), StoragePaths.defaultTxAudioDir(c));
         } catch (Throwable ignore) {}
-        if (dir == null) dir = StoragePaths.resolveDir(null, StoragePaths.defaultTxAudioDir());
+        if (dir == null) dir = StoragePaths.resolveDir(null, StoragePaths.defaultTxAudioDir(c));
         mFile = new File(dir, fileName);
     }
 

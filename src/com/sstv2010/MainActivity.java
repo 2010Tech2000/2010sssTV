@@ -10,11 +10,14 @@ import android.widget.Button;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
+    private static final int REQ_RECORD_AUDIO = 1001;
+
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StorageMigration.migrateIfNeeded(this);
         setContentView(R.layout.main);
         UiTheme.applyGlobalBackground(this);
+        ensureRecordAudio();
 
         String version = "0.6.0";
         try {
@@ -41,5 +44,17 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         UiTheme.applyGlobalBackground(this);
+    }
+
+    private void ensureRecordAudio() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return;
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_RECORD_AUDIO);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int rc, String[] perms, int[] grant) {
+        super.onRequestPermissionsResult(rc, perms, grant);
     }
 }
