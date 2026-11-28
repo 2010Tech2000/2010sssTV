@@ -13,13 +13,16 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.sstv2010.ModeInterfaces.IModeInfo;
+import com.sstv2010.Modes.ModeFactory;
+
 public class SettingsActivity extends Activity {
     private static final int REQ_RX_DIR = 2101;
     private static final int REQ_TX_DIR = 2102;
 
     private CheckBox mAutoSave;
     private EditText mRxDir, mTxDir, mCustomBg;
-    private Spinner mBg;
+    private Spinner mBg, mRxMode;
     private TextView mAppDir;
 
     public void onCreate(Bundle savedInstanceState) {
@@ -33,12 +36,38 @@ public class SettingsActivity extends Activity {
         mRxDir = (EditText) findViewById(R.id.set_rx_dir);
         mTxDir = (EditText) findViewById(R.id.set_tx_dir);
         mBg = (Spinner) findViewById(R.id.set_bg);
+        mRxMode = (Spinner) findViewById(R.id.set_rx_mode);
         mCustomBg = (EditText) findViewById(R.id.set_custom_bg);
         mAppDir = (TextView) findViewById(R.id.set_app_dir);
 
         ArrayAdapter ad = new ArrayAdapter(this, android.R.layout.simple_spinner_item, UiTheme.BG_LABELS);
         ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         mBg.setAdapter(ad);
+
+        try {
+            IModeInfo[] modes = ModeFactory.getModeInfoList();
+            String[] names = new String[modes.length];
+            for (int i = 0; i < modes.length; i++) {
+                names[i] = modes[i].getModeName();
+            }
+            ArrayAdapter ma = new ArrayAdapter(this, android.R.layout.simple_spinner_item, names);
+            ma.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            mRxMode.setAdapter(ma);
+            String saved = AppSettings.defaultRxMode(this);
+            int sel = 0;
+            if (saved != null && saved.length() > 0) {
+                for (int i = 0; i < modes.length; i++) {
+                    if (saved.equals(modes[i].getModeName())) { sel = i; break; }
+                }
+            } else {
+                for (int i = 0; i < modes.length; i++) {
+                    if ("Robot 72".equals(modes[i].getModeName())) { sel = i; break; }
+                }
+            }
+            mRxMode.setSelection(sel);
+        } catch (Throwable t) {
+            Toast.makeText(this, "Cannot load modes: " + t, Toast.LENGTH_SHORT).show();
+        }
 
         Button save = (Button) findViewById(R.id.set_save);
         Button reset = (Button) findViewById(R.id.set_reset);
@@ -104,6 +133,14 @@ public class SettingsActivity extends Activity {
         try {
             mBg.setSelection(UiTheme.indexForKey(AppSettings.globalBackground(this)));
         } catch (Throwable ignore) {}
+        try {
+            String saved = AppSettings.defaultRxMode(this);
+            if (saved != null && saved.length() > 0 && mRxMode != null) {
+                for (int i = 0; i < mRxMode.getAdapter().getCount(); i++) {
+                    if (saved.equals(mRxMode.getAdapter().getItem(i))) { mRxMode.setSelection(i); break; }
+                }
+            }
+        } catch (Throwable ignore) {}
     }
 
     private void applyCustomColor() {
@@ -137,6 +174,11 @@ public class SettingsActivity extends Activity {
             AppSettings.setRxImageDir(this, rx);
             AppSettings.setTxAudioDir(this, tx);
             AppSettings.setGlobalBackground(this, UiTheme.keyForIndex(mBg.getSelectedItemPosition()));
+            try {
+                if (mRxMode != null) {
+                    AppSettings.setDefaultRxMode(this, String.valueOf(mRxMode.getSelectedItem()));
+                }
+            } catch (Throwable ignore) {}
             // reflect normalized paths
             mRxDir.setText(rx); mTxDir.setText(tx);
             Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
@@ -152,6 +194,13 @@ public class SettingsActivity extends Activity {
             mRxDir.setText(StoragePaths.defaultRxImageDir(this));
             mTxDir.setText(StoragePaths.defaultTxAudioDir(this));
             mBg.setSelection(UiTheme.indexForKey(UiTheme.BG_OLED));
+            try {
+                if (mRxMode != null) {
+                    for (int i = 0; i < mRxMode.getAdapter().getCount(); i++) {
+                        if ("Robot 72 Color".equals(String.valueOf(mRxMode.getAdapter().getItem(i)))) { mRxMode.setSelection(i); break; }
+                    }
+                }
+            } catch (Throwable ignore) {}
             Toast.makeText(this, R.string.settings_reset, Toast.LENGTH_SHORT).show();
         } catch (Throwable ignore) {}
     }

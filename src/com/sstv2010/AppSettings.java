@@ -11,6 +11,7 @@ public final class AppSettings {
     public static final String KEY_GLOBAL_BACKGROUND = "global_background";
     public static final String KEY_CUSTOM_BG = "custom_bg";
     public static final String KEY_MIGRATED = "migrated_v1";
+    public static final String KEY_DEFAULT_RX_MODE = "default_rx_mode";
 
     private AppSettings() {}
 
@@ -68,5 +69,13 @@ public final class AppSettings {
 
     public static void setMigrated(Context c, boolean v) {
         prefs(c).edit().putBoolean(KEY_MIGRATED, v).commit();
+    }
+
+    public static String defaultRxMode(Context c) {
+        return prefs(c).getString(KEY_DEFAULT_RX_MODE, null);
+    }
+
+    public static void setDefaultRxMode(Context c, String v) {
+        prefs(c).edit().putString(KEY_DEFAULT_RX_MODE, v == null ? "" : v).commit();
     }
 }

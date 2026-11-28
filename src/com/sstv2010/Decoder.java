@@ -101,15 +101,15 @@ public class Decoder {
 		scanLineToleranceSamples = (int) Math.round(scanLineToleranceSeconds * sampleRate);
 		rawMode = new RawDecoder(rawName, sampleRate);
 		hfFaxMode = new HFFax(sampleRate);
-		Mode robot36 = new Robot_36_Color(sampleRate);
-		currentMode = robot36;
-		currentScanLineSamples = robot36.getScanLineSamples();
+		Mode robot72 = new Robot_72_Color(sampleRate);
+		currentMode = robot72;
+		currentScanLineSamples = robot72.getScanLineSamples();
 		syncPulse5msModes = new ArrayList();
 		syncPulse5msModes.add(RGBModes.Wraase_SC2_180(sampleRate));
 		syncPulse5msModes.add(RGBModes.Martin("1", 44, 0.146432, sampleRate));
 		syncPulse5msModes.add(RGBModes.Martin("2", 40, 0.073216, sampleRate));
 		syncPulse9msModes = new ArrayList();
-		syncPulse9msModes.add(robot36);
+		syncPulse9msModes.add(robot72);
 		syncPulse9msModes.add(new Robot_72_Color(sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("1", 60, 0.138240, sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("2", 56, 0.088064, sampleRate));
@@ -248,7 +248,14 @@ public class Decoder {
 	}
 
 	private boolean handleHeader() {
-		if (leaderBreakIndex < visCodeBitSamples + leaderToneToleranceSamples || currentSample < leaderBreakIndex + leaderToneSamples + leaderToneToleranceSamples + visCodeSamples + visCodeBitSamples)
+		if (leaderBreakIndex < visCodeBitSamples + leaderToneToleranceSamples) {
+			if (lockMode) return false;
+			// No sync pulses detected yet (weak signal): synthesize a break point
+			// from the current buffer position so VIS detection can still run.
+			leaderBreakIndex = currentSample - leaderToneSamples - visCodeBitSamples - leaderToneToleranceSamples;
+			if (leaderBreakIndex < visCodeBitSamples + leaderToneToleranceSamples) return false;
+		}
+		if (currentSample < leaderBreakIndex + leaderToneSamples + leaderToneToleranceSamples + visCodeSamples + visCodeBitSamples)
 			return false;
 		int breakPulseIndex = leaderBreakIndex;
 		leaderBreakIndex = 0;
@@ -439,7 +446,7 @@ public class Decoder {
 			}
 		} else if (handleHeader()) {
 			newLinesPresent = true;
-		} else if (currentSample > lastSyncPulseIndex + (currentScanLineSamples * 5) / 4) {
+		} else if (currentSample > lastSyncPulseIndex + currentScanLineSamples) {
 			copyLines(currentMode.decodeScanLine(pixelBuffer, scratchBuffer, scanLineBuffer, scopeBuffer.width, lastSyncPulseIndex, currentScanLineSamples, lastFrequencyOffset));
 			lastSyncPulseIndex += currentScanLineSamples;
 			newLinesPresent = true;

@@ -42,6 +42,7 @@
     <string name="settings_tx_dir">Saved audio (WAV) folder</string>
     <string name="settings_tx_dir_hint">Default: Music/SSTV (visible in media apps)</string>
     <string name="settings_bg">App background</string>
+    <string name="settings_rx_mode">Default receive mode</string>
     <string name="settings_app_folder">App folder</string>
     <string name="settings_save_btn">Save</string>
     <string name="settings_reset_btn">Defaults</string>

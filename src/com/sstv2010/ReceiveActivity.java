@@ -65,7 +65,7 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
         if (mDecoder != null && sampleRate == RATE) return;
         mDecoder = null;
         mScope = new PixelBuffer(640, 2 * 640); java.util.Arrays.fill(mScope.pixels, 0xff000000);
-        mImage = new PixelBuffer(800, 616);
+        mImage = new PixelBuffer(320, 240);
         Arrays.fill(mImage.pixels, 0xff101010);
         mDecoder = new Decoder(mScope, mImage, "Raw", sampleRate);
     }
@@ -88,6 +88,12 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
             }
         }
         try { ensureDecoder(RATE); } catch(Throwable t){ mStatus.setText("Decoder init: "+t); return; }
+        try {
+            String modeName = AppSettings.defaultRxMode(this);
+            if (modeName != null && modeName.length() > 0 && mDecoder != null) {
+                mDecoder.setMode(modeName);
+            }
+        } catch(Throwable t){}
         resetImageState();
         mWavCh = 0; mRunning = true;
         mFrames = 0; mImages = 0; mLastScopeLine = -1; mModeName = "";
@@ -161,7 +167,19 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
                 mLastImageW = mImage.width; mLastImageH = mImage.height; mImageBmp = null; mNewImage = true;
             }
             if (lines && mImage != null) {
-                if (mImage.line >= mImage.height) {
+                int viewHeight = mImageView != null ? mImageView.getHeight() : 0;
+                int clearThreshold = mImage.height;
+                if (viewHeight > 0 && mImage.height > 0 && mImage.width > 0) {
+                    int viewWidth = mImageView.getWidth();
+                    if (viewWidth > 0) {
+                        float scale = Math.min((float) viewWidth / mImage.width, (float) viewHeight / mImage.height);
+                        int linesFit = (int) Math.ceil(viewHeight / scale);
+                        if (linesFit > mImage.height) {
+                            clearThreshold = linesFit;
+                        }
+                    }
+                }
+                if (mImage.line >= clearThreshold) {
                     mImage.line = -1; mNewImage = true; mImages++;
                     maybeAutoSaveRx(mImages);
                 }

@@ -46,12 +46,17 @@
             android:id="@+id/set_rx_dir"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:singleLine="true"
             android:ellipsize="start"
             android:inputType="textUri"
             android:textColor="#FF000000"
-            android:background="#FFFFFFFF" />
+            android:background="#FFFFFFFF"
+            android:includeFontPadding="false"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp" />
         <Button
             android:id="@+id/set_browse_rx"
             android:layout_width="wrap_content"
@@ -80,12 +85,17 @@
             android:id="@+id/set_tx_dir"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:singleLine="true"
             android:ellipsize="start"
             android:inputType="textUri"
             android:textColor="#FF000000"
-            android:background="#FFFFFFFF" />
+            android:background="#FFFFFFFF"
+            android:includeFontPadding="false"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp" />
         <Button
             android:id="@+id/set_browse_tx"
             android:layout_width="wrap_content"
@@ -114,6 +124,17 @@
       <TextView
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
+          android:text="@string/settings_rx_mode"
+          android:paddingTop="10dp"
+          android:textColor="#FFFFFFFF" />
+      <Spinner
+          android:id="@+id/set_rx_mode"
+          android:layout_width="fill_parent"
+          android:layout_height="wrap_content" />
+
+      <TextView
+          android:layout_width="fill_parent"
+          android:layout_height="wrap_content"
           android:text="@string/settings_custom_bg"
           android:paddingTop="10dp"
           android:textColor="#FFFFFFFF" />
@@ -125,13 +146,18 @@
             android:id="@+id/set_custom_bg"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:singleLine="true"
             android:hint="#RRGGBB or #AARRGGBB"
             android:inputType="textCapCharacters"
             android:textColor="#FF000000"
             android:textColorHint="#FFAAAAAA"
-            android:background="#FFFFFFFF" />
+            android:background="#FFFFFFFF"
+            android:includeFontPadding="false"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp" />
         <Button
             android:id="@+id/set_apply_custom_bg"
             android:layout_width="wrap_content"
