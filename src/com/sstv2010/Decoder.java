@@ -10,8 +10,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 public class Decoder {
-    public static volatile long dbgSyncPulses, dbgHeaders, dbgFallback, dbgNewLines;
-
 	private final SimpleMovingAverage pulseFilter;
 	private final Demodulator demodulator;
 	private final int sampleRate;
@@ -53,6 +51,8 @@ public class Decoder {
 	private int currentScanLineSamples;
 	private float lastFrequencyOffset;
 	private boolean inputEnded;
+	private int scopeVisibleRows;
+	private int scopeLinesWritten;
 
 	Decoder(PixelBuffer scopeBuffer, PixelBuffer imageBuffer, String rawName, int sampleRate) {
 		this.sampleRate = sampleRate;
@@ -183,6 +183,12 @@ public class Decoder {
 			System.arraycopy(pixelBuffer.pixels, row * pixelBuffer.width, scopeBuffer.pixels, line, width);
 			Arrays.fill(scopeBuffer.pixels, line + width, line + scopeBuffer.width, 0);
 			scopeBuffer.line = (scopeBuffer.line + 1) % scopeBuffer.height;
+			scopeLinesWritten++;
+			if (scopeVisibleRows > 0 && scopeLinesWritten > scopeVisibleRows) {
+				int clearRow = (scopeBuffer.line - scopeVisibleRows + scopeBuffer.height) % scopeBuffer.height;
+				int clearOffset = clearRow * scopeBuffer.width;
+				Arrays.fill(scopeBuffer.pixels, clearOffset, clearOffset + scopeBuffer.width, 0xff000000);
+			}
 		}
 	}
 
@@ -193,15 +199,25 @@ public class Decoder {
 				for (int i = 0; i < scale; ++i)
 					scopeBuffer.pixels[line + col * scale + i] = pixelBuffer.pixels[pixelBuffer.width * row + col];
 			Arrays.fill(scopeBuffer.pixels, line + pixelBuffer.width * scale, line + scopeBuffer.width, 0);
-			int srcLine = line;
 			scopeBuffer.line = (scopeBuffer.line + 1) % scopeBuffer.height;
+			scopeLinesWritten++;
+			maybeClearOldScopeLine();
 			for (int i = 1; i < scale; ++i) {
 				int dstLine = scopeBuffer.width * scopeBuffer.line;
-				System.arraycopy(scopeBuffer.pixels, srcLine, scopeBuffer.pixels, dstLine, scopeBuffer.width);
+				System.arraycopy(scopeBuffer.pixels, line, scopeBuffer.pixels, dstLine, scopeBuffer.width);
 				Arrays.fill(scopeBuffer.pixels, dstLine + pixelBuffer.width * scale, dstLine + scopeBuffer.width, 0);
-				srcLine = dstLine;
 				scopeBuffer.line = (scopeBuffer.line + 1) % scopeBuffer.height;
+				scopeLinesWritten++;
+				maybeClearOldScopeLine();
 			}
+		}
+	}
+
+	private void maybeClearOldScopeLine() {
+		if (scopeVisibleRows > 0 && scopeLinesWritten > scopeVisibleRows) {
+			int clearRow = (scopeBuffer.line - scopeVisibleRows + scopeBuffer.height) % scopeBuffer.height;
+			int clearOffset = clearRow * scopeBuffer.width;
+			Arrays.fill(scopeBuffer.pixels, clearOffset, clearOffset + scopeBuffer.width, 0xff000000);
 		}
 	}
 
@@ -500,8 +516,16 @@ public class Decoder {
 			imageBuffer.line = -1;
 			currentMode = mode;
 			currentScanLineSamples = mode.getScanLineSamples();
+			scopeLinesWritten = 0;
 			return;
 		}
 		lockMode = false;
+	}
+
+	public void setScopeVisibleRows(int rows) {
+		scopeVisibleRows = rows;
+		if (rows <= 0) {
+			scopeLinesWritten = 0;
+		}
 	}
 }

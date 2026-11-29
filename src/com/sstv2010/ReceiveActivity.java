@@ -202,6 +202,10 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
                     mNewScope = false;
                     int w = mScope.width, h = mScope.height;
                     if (w > 0 && h > 0) {
+                        int vw = mScopeView.getWidth();
+                        int vh = mScopeView.getHeight();
+                        int visibleRows = (vw > 0 && vh > 0) ? (vh * w) / vw : h;
+                        mDecoder.setScopeVisibleRows(visibleRows);
                         Bitmap freshBmp = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
                         int off = w * mScope.line;
                         if (off < 0) off = 0;

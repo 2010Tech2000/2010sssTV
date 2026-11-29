@@ -2,7 +2,16 @@ package com.sstv2010;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
+import android.graphics.drawable.ShapeDrawable;
+import android.graphics.drawable.shapes.RectShape;
+import android.os.Build;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 
 public final class UiTheme {
     public static final String BG_OLED = "Oled";
@@ -68,6 +77,59 @@ public final class UiTheme {
             View root = a.getWindow() != null ? a.getWindow().getDecorView() : null;
             if (root != null) root.setBackgroundColor(color);
             try { View v = a.findViewById(android.R.id.content); if (v != null) v.setBackgroundColor(color); } catch (Throwable ignore) {}
+            setSystemBarColors(a, color);
+        } catch (Throwable ignore) {}
+    }
+
+    private static void setSystemBarColors(Activity a, int color) {
+        if (a == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            try {
+                Window w = a.getWindow();
+                if (w != null) {
+                    w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                    w.setStatusBarColor(0x00000000); // translucent for gradient overlay
+                    w.setNavigationBarColor(color);
+                    applyStatusBarGradient(a, w);
+                }
+            } catch (Throwable ignore) {}
+        }
+    }
+
+    private static void applyStatusBarGradient(Activity a, Window w) {
+        try {
+            final int startColor = 0xFFC0C0C0;
+            final int endColor = 0xFF9A9A9A;
+            final ViewGroup decor = (ViewGroup) w.getDecorView();
+            if (decor == null) return;
+            View existing = decor.findViewById(0x7F010001);
+            if (existing != null) decor.removeView(existing);
+            final ShapeDrawable grad = new ShapeDrawable(new RectShape());
+            final View overlay = new View(a);
+            overlay.setId(0x7F010001);
+            overlay.setBackgroundDrawable(grad);
+            ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            decor.addView(overlay, lp);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                decor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                    @Override
+                    public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                        int top = insets.getSystemWindowInsetTop();
+                        if (top > 0) {
+                            ViewGroup.LayoutParams params = overlay.getLayoutParams();
+                            if (params.height != top) {
+                                params.height = top;
+                                overlay.setLayoutParams(params);
+                            }
+                            grad.getPaint().setShader(new LinearGradient(0, 0, 0, top,
+                                    new int[]{startColor, endColor}, null, Shader.TileMode.CLAMP));
+                            overlay.invalidate();
+                        }
+                        return insets;
+                    }
+                });
+            }
         } catch (Throwable ignore) {}
     }
 

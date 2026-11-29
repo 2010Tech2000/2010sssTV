@@ -48,13 +48,14 @@ public class ScopeImageView extends View {
         int bw = bm.getWidth();
         int bh = bm.getHeight();
         if (bw <= 0 || bh <= 0 || vw <= 0 || vh <= 0) return;
-        float scale = vw / (float) bw;
+        float scale = vw / (float) bw; // width-fit: 1:1 pixel ratio, height may overflow
+        int scaledW = (int) (bw * scale);
         int scaledH = (int) (bh * scale);
+        int left = (vw - scaledW) / 2;
         int top = vh - scaledH; // bottom-align: new pixels start at bottom
-        if (top < 0) top = 0;
+        if (left < 0) left = 0;
         mSrc.set(0, 0, bw, bh);
-        mDst.set(0, top, vw, top + scaledH);
-        if (mDst.bottom > vh) mDst.bottom = vh;
+        mDst.set(left, top, left + scaledW, top + scaledH);
         canvas.drawBitmap(bm, mSrc, mDst, null);
     }
 }
