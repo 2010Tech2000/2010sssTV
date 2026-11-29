@@ -2,15 +2,9 @@ package com.sstv2010;
 
 import android.app.Activity;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Shader;
-import android.graphics.drawable.ShapeDrawable;
-import android.graphics.drawable.shapes.RectShape;
 import android.os.Build;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowInsets;
 import android.view.WindowManager;
 
 public final class UiTheme {
@@ -88,49 +82,19 @@ public final class UiTheme {
                 Window w = a.getWindow();
                 if (w != null) {
                     w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-                    w.setStatusBarColor(0x00000000); // translucent for gradient overlay
+                    w.setStatusBarColor(0xFF9B9B9B);
                     w.setNavigationBarColor(color);
-                    applyStatusBarGradient(a, w);
                 }
             } catch (Throwable ignore) {}
         }
     }
 
-    private static void applyStatusBarGradient(Activity a, Window w) {
+    private static int getStatusBarHeight(Activity a) {
         try {
-            final int startColor = 0xFFC0C0C0;
-            final int endColor = 0xFF9A9A9A;
-            final ViewGroup decor = (ViewGroup) w.getDecorView();
-            if (decor == null) return;
-            View existing = decor.findViewById(0x7F010001);
-            if (existing != null) decor.removeView(existing);
-            final ShapeDrawable grad = new ShapeDrawable(new RectShape());
-            final View overlay = new View(a);
-            overlay.setId(0x7F010001);
-            overlay.setBackgroundDrawable(grad);
-            ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            decor.addView(overlay, lp);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                decor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
-                    @Override
-                    public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                        int top = insets.getSystemWindowInsetTop();
-                        if (top > 0) {
-                            ViewGroup.LayoutParams params = overlay.getLayoutParams();
-                            if (params.height != top) {
-                                params.height = top;
-                                overlay.setLayoutParams(params);
-                            }
-                            grad.getPaint().setShader(new LinearGradient(0, 0, 0, top,
-                                    new int[]{startColor, endColor}, null, Shader.TileMode.CLAMP));
-                            overlay.invalidate();
-                        }
-                        return insets;
-                    }
-                });
-            }
+            int resId = a.getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (resId > 0) return a.getResources().getDimensionPixelSize(resId);
         } catch (Throwable ignore) {}
+        return 0;
     }
 
     public static int parseColor(String hex) {
