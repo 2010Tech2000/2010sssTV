@@ -6,37 +6,53 @@
     android:padding="4dp"
     android:background="@android:color/transparent">
 
-    <FrameLayout
-        android:id="@+id/tx_image_container"
+    <View
         android:layout_width="fill_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@android:color/transparent"
-        android:foregroundGravity="center">
+        android:layout_weight="1" />
 
-        <ImageView
-            android:id="@+id/tx_image"
+    <LinearLayout
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:padding="1dp"
+        android:background="#FFFFFFFF">
+
+        <FrameLayout
+            android:id="@+id/tx_image_container"
             android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:scaleType="fitCenter"
-            android:adjustViewBounds="false"
-            android:visibility="invisible" />
-
-        <View
-            android:id="@+id/tx_unsent_mask"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:background="#99111111"
-            android:visibility="invisible" />
-
-        <Button
-            android:id="@+id/btn_insert"
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/insert_image"
-            android:textColor="#FF000000" />
-    </FrameLayout>
+            android:background="#FF000000"
+            android:foregroundGravity="center">
+
+            <ImageView
+                android:id="@+id/tx_image"
+                android:layout_width="fill_parent"
+                android:layout_height="fill_parent"
+                android:scaleType="fitCenter"
+                android:adjustViewBounds="false"
+                android:visibility="invisible" />
+
+            <View
+                android:id="@+id/tx_unsent_mask"
+                android:layout_width="fill_parent"
+                android:layout_height="fill_parent"
+                android:background="#CC000000"
+                android:visibility="invisible" />
+
+            <Button
+                android:id="@+id/btn_insert"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/insert_image"
+                android:textColor="#FF000000" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="fill_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
     <LinearLayout
         android:orientation="horizontal"

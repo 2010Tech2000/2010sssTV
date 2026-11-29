@@ -23,7 +23,8 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
     private static final int RATE = 16000;
     private TextView mStatus, mMode;
     private Button mToggle;
-    private ImageView mScopeView, mImageView;
+    private ScopeImageView mScopeView;
+    private ImageView mImageView;
     private final Handler mHandler = new Handler();
     private AudioSource mSource;
     private volatile boolean mRunning;
@@ -32,7 +33,7 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
     private final Object mLock = new Object();
     private Decoder mDecoder;
     private PixelBuffer mScope, mImage;
-    private Bitmap mScopeBmp, mImageBmp;
+    private Bitmap mImageBmp;
     private String mModeName = "";
     private long mFrames, mImages;
     private boolean mNewImage, mNewScope;
@@ -51,7 +52,7 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
         UiTheme.applyGlobalBackground(this);
         mStatus = (TextView) findViewById(R.id.rx_status);
         mMode = (TextView) findViewById(R.id.rx_mode);
-        mScopeView = (ImageView) findViewById(R.id.rx_scope);
+        mScopeView = (ScopeImageView) findViewById(R.id.rx_scope);
         mImageView = (ImageView) findViewById(R.id.rx_image);
         mToggle = (Button) findViewById(R.id.btn_toggle_rx);
         mToggle.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){
@@ -163,27 +164,13 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
             Mode cm = mDecoder.currentMode;
             String mn = cm != null ? cm.getName() : "";
             if (mn.length() > 0 && !mn.equals(mModeName)) { mModeName = mn; mNewImage = true; }
-            if (mImage != null && (mImage.width != mLastImageW || mImage.height != mLastImageH)) {
-                mLastImageW = mImage.width; mLastImageH = mImage.height; mImageBmp = null; mNewImage = true;
+            if (mImage != null && (mImage.width != mLastImageW || mImage.height != mLastImageH || mImage.pixels.length < mImage.width * mImage.height)) {
+                mLastImageW = mImage.width; mLastImageH = mImage.height;
+                mImage.pixels = new int[mImage.width * mImage.height];
+                mImageBmp = null; mNewImage = true;
             }
             if (lines && mImage != null) {
-                int viewHeight = mImageView != null ? mImageView.getHeight() : 0;
-                int clearThreshold = mImage.height;
-                if (viewHeight > 0 && mImage.height > 0 && mImage.width > 0) {
-                    int viewWidth = mImageView.getWidth();
-                    if (viewWidth > 0) {
-                        float scale = Math.min((float) viewWidth / mImage.width, (float) viewHeight / mImage.height);
-                        int linesFit = (int) Math.ceil(viewHeight / scale);
-                        if (linesFit > mImage.height) {
-                            clearThreshold = linesFit;
-                        }
-                    }
-                }
-                if (mImage.line >= clearThreshold) {
-                    mImage.line = -1; mNewImage = true; mImages++;
-                    maybeAutoSaveRx(mImages);
-                }
-                else if (mImage.line != mLastImageLine) { mLastImageLine = mImage.line; mNewImage = true; }
+                if (mImage.line != mLastImageLine) { mLastImageLine = mImage.line; mNewImage = true; }
             }
         }
         if ((mNewImage || mNewScope) && (now - mLastUiMs) >= UI_MIN_MS) postUi();
@@ -213,20 +200,21 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
                 mode = mModeName; frames = mFrames; images = mImages; iw = mImage!=null?mImage.width:0; ih = mImage!=null?mImage.height:0;
                 if (mNewScope && mScope != null) {
                     mNewScope = false;
-                    int w = mScope.width, h = mScope.height/2;
+                    int w = mScope.width, h = mScope.height;
                     if (w > 0 && h > 0) {
-                        if (mScopeBmp == null || mScopeBmp.getWidth()!=w || mScopeBmp.getHeight()!=h) mScopeBmp = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
-                        int off = w * (mScope.line % h);
+                        Bitmap freshBmp = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+                        int off = w * mScope.line;
                         if (off < 0) off = 0;
                         if (off + w*h <= mScope.pixels.length) {
-                            mScopeBmp.setPixels(mScope.pixels, off, w, 0, 0, w, h); sb = mScopeBmp;
+                            freshBmp.setPixels(mScope.pixels, off, w, 0, 0, w, h); sb = freshBmp;
                         } else {
                             int len = w*h;
                             if (mScopeScratch == null || mScopeScratch.length != len) mScopeScratch = new int[len];
-                            int first = Math.min(len, Math.max(0, mScope.pixels.length - off));
-                            if (first > 0) System.arraycopy(mScope.pixels, off, mScopeScratch, 0, first);
-                            if (first < len) Arrays.fill(mScopeScratch, first, len, 0xff000000);
-                            mScopeBmp.setPixels(mScopeScratch, 0, w, 0, 0, w, h); sb = mScopeBmp;
+                            int first = mScope.pixels.length - off;
+                            System.arraycopy(mScope.pixels, off, mScopeScratch, 0, first);
+                            int remaining = len - first;
+                            System.arraycopy(mScope.pixels, 0, mScopeScratch, first, remaining);
+                            freshBmp.setPixels(mScopeScratch, 0, w, 0, 0, w, h); sb = freshBmp;
                         }
                     }
                 }
@@ -236,8 +224,8 @@ public class ReceiveActivity extends Activity implements AudioSource.AudioDataLi
                     mImageBmp.setPixels(mImage.pixels, 0, iw, 0, 0, iw, ih); ib = mImageBmp;
                 }
             }
-            if (mode != null && mode.length() > 0) mMode.setText("Mode: " + mode + (iw>0?" "+iw+"x"+ih:""));
-            if (sb != null) mScopeView.setImageBitmap(sb);
+            if (mode != null && mode.length() > 0) mMode.setText(mode + (iw>0?" "+iw+"x"+ih:""));
+            if (sb != null) mScopeView.setScopeBitmap(sb);
             if (ib != null) mImageView.setImageBitmap(ib);
         }});
     }

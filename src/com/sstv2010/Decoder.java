@@ -59,7 +59,7 @@ public class Decoder {
 		this.scopeBuffer = scopeBuffer;
 		this.imageBuffer = imageBuffer;
 		imageBuffer.line = -1;
-		pixelBuffer = new PixelBuffer(800, 2);
+		pixelBuffer = new PixelBuffer(imageBuffer.width, 2);
 		demodulator = new Demodulator(sampleRate);
 		double pulseFilterSeconds = 0.0025;
 		int pulseFilterSamples = (int) Math.round(pulseFilterSeconds * sampleRate) | 1;
@@ -111,6 +111,7 @@ public class Decoder {
 		syncPulse9msModes = new ArrayList();
 		syncPulse9msModes.add(robot72);
 		syncPulse9msModes.add(new Robot_72_Color(sampleRate));
+		syncPulse9msModes.add(new Robot_36_Color(sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("1", 60, 0.138240, sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("2", 56, 0.088064, sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("DX", 76, 0.3456, sampleRate));
@@ -181,8 +182,7 @@ public class Decoder {
 			int line = scopeBuffer.width * scopeBuffer.line;
 			System.arraycopy(pixelBuffer.pixels, row * pixelBuffer.width, scopeBuffer.pixels, line, width);
 			Arrays.fill(scopeBuffer.pixels, line + width, line + scopeBuffer.width, 0);
-			System.arraycopy(scopeBuffer.pixels, line, scopeBuffer.pixels, scopeBuffer.width * (scopeBuffer.line + scopeBuffer.height / 2), scopeBuffer.width);
-			scopeBuffer.line = (scopeBuffer.line + 1) % (scopeBuffer.height / 2);
+			scopeBuffer.line = (scopeBuffer.line + 1) % scopeBuffer.height;
 		}
 	}
 
@@ -193,12 +193,14 @@ public class Decoder {
 				for (int i = 0; i < scale; ++i)
 					scopeBuffer.pixels[line + col * scale + i] = pixelBuffer.pixels[pixelBuffer.width * row + col];
 			Arrays.fill(scopeBuffer.pixels, line + pixelBuffer.width * scale, line + scopeBuffer.width, 0);
-			System.arraycopy(scopeBuffer.pixels, line, scopeBuffer.pixels, scopeBuffer.width * (scopeBuffer.line + scopeBuffer.height / 2), scopeBuffer.width);
-			scopeBuffer.line = (scopeBuffer.line + 1) % (scopeBuffer.height / 2);
+			int srcLine = line;
+			scopeBuffer.line = (scopeBuffer.line + 1) % scopeBuffer.height;
 			for (int i = 1; i < scale; ++i) {
-				System.arraycopy(scopeBuffer.pixels, line, scopeBuffer.pixels, scopeBuffer.width * scopeBuffer.line, scopeBuffer.width);
-				System.arraycopy(scopeBuffer.pixels, line, scopeBuffer.pixels, scopeBuffer.width * (scopeBuffer.line + scopeBuffer.height / 2), scopeBuffer.width);
-				scopeBuffer.line = (scopeBuffer.line + 1) % (scopeBuffer.height / 2);
+				int dstLine = scopeBuffer.width * scopeBuffer.line;
+				System.arraycopy(scopeBuffer.pixels, srcLine, scopeBuffer.pixels, dstLine, scopeBuffer.width);
+				Arrays.fill(scopeBuffer.pixels, dstLine + pixelBuffer.width * scale, dstLine + scopeBuffer.width, 0);
+				srcLine = dstLine;
+				scopeBuffer.line = (scopeBuffer.line + 1) % scopeBuffer.height;
 			}
 		}
 	}
@@ -206,27 +208,25 @@ public class Decoder {
 	private void copyLines(boolean okay) {
 		if (!okay)
 			return;
-		boolean finish = false;
 		if (imageBuffer.line >= 0 && imageBuffer.line < imageBuffer.height && imageBuffer.width == pixelBuffer.width) {
 			int width = imageBuffer.width;
+			int needed = imageBuffer.height * width;
+			if (imageBuffer.pixels.length < needed)
+				imageBuffer.pixels = new int[needed];
 			for (int row = 0; row < pixelBuffer.height && imageBuffer.line < imageBuffer.height; ++row, ++imageBuffer.line)
 				System.arraycopy(pixelBuffer.pixels, row * width, imageBuffer.pixels, imageBuffer.line * width, width);
-			finish = imageBuffer.line == imageBuffer.height;
 		}
 		int scale = scopeBuffer.width / pixelBuffer.width;
 		if (scale <= 1)
 			copyUnscaled();
 		else
 			copyScaled(scale);
-		if (finish)
-			drawLines(0xff000000, 10);
 	}
 
 	private void drawLines(int color, int count) {
 		for (int i = 0; i < count; ++i) {
 			Arrays.fill(scopeBuffer.pixels, scopeBuffer.line * scopeBuffer.width, (scopeBuffer.line + 1) * scopeBuffer.width, color);
-			Arrays.fill(scopeBuffer.pixels, (scopeBuffer.line + scopeBuffer.height / 2) * scopeBuffer.width, (scopeBuffer.line + 1 + scopeBuffer.height / 2) * scopeBuffer.width, color);
-			scopeBuffer.line = (scopeBuffer.line + 1) % (scopeBuffer.height / 2);
+			scopeBuffer.line = (scopeBuffer.line + 1) % scopeBuffer.height;
 		}
 	}
 
@@ -339,16 +339,19 @@ public class Decoder {
 			pulses = last20msSyncPulses;
 			lines = last20msScanLines;
 		} else {
-			if (!lockMode)
-				drawLines(0xffff0000, 8);
 			return false;
 		}
 		if (lockMode && mode != currentMode)
 			return false;
-		mode.resetState();
-		imageBuffer.width = mode.getWidth();
-		imageBuffer.height = mode.getHeight();
-		imageBuffer.line = 0;
+		if (mode != currentMode) {
+			mode.resetState();
+			imageBuffer.width = mode.getWidth();
+			imageBuffer.height = mode.getHeight();
+			if (imageBuffer.line < 0)
+				imageBuffer.line = 0;
+		}
+		if (imageBuffer.line < 0)
+			imageBuffer.line = 0;
 		currentMode = mode;
 		lastSyncPulseIndex = syncPulseIndex + mode.getFirstSyncPulseIndex();
 		currentScanLineSamples = mode.getScanLineSamples();
@@ -360,8 +363,6 @@ public class Decoder {
 			pulses[i] = oldestSyncPulseIndex + i * currentScanLineSamples;
 		Arrays.fill(lines, currentScanLineSamples);
 		shiftSamples(lastSyncPulseIndex + mode.getFirstPixelSampleIndex());
-		drawLines(0xff00ff00, 8);
-		drawLines(0xff000000, 10);
 		return true;
 	}
 
@@ -394,10 +395,8 @@ public class Decoder {
 				|| Math.abs(currentScanLineSamples - scanLineSamples) > scanLineToleranceSamples
 				|| Math.abs(lastSyncPulseIndex + scanLineSamples - syncIndexes[syncIndexes.length - 1]) > syncPulseToleranceSamples;
 		}
-		if (pictureChanged) {
-			drawLines(0xff000000, 10);
-			drawLines(0xff00ffff, 8);
-			drawLines(0xff000000, 10);
+		if (pictureChanged && (imageBuffer.line < 0 || imageBuffer.line >= imageBuffer.height)) {
+			imageBuffer.line = 0;
 		}
 		float frequencyOffset = (float) frequencyOffsetMean(freqOffs);
 		if (syncIndexes[0] >= scanLineSamples && pictureChanged) {
@@ -480,7 +479,7 @@ public class Decoder {
 
 	public void setMode(String name) {
 		if (rawMode.getName().equals(name)) {
-			lockMode = true;
+			lockMode = false;
 			imageBuffer.line = -1;
 			currentMode = rawMode;
 			return;
@@ -493,11 +492,11 @@ public class Decoder {
 		if (mode == null && hfFaxMode.getName().equals(name))
 			mode = hfFaxMode;
 		if (mode == currentMode) {
-			lockMode = true;
+			lockMode = false;
 			return;
 		}
 		if (mode != null) {
-			lockMode = true;
+			lockMode = false;
 			imageBuffer.line = -1;
 			currentMode = mode;
 			currentScanLineSamples = mode.getScanLineSamples();

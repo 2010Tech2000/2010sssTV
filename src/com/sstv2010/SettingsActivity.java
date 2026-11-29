@@ -61,7 +61,7 @@ public class SettingsActivity extends Activity {
                 }
             } else {
                 for (int i = 0; i < modes.length; i++) {
-                    if ("Robot 72".equals(modes[i].getModeName())) { sel = i; break; }
+                    if ("Robot 36".equals(modes[i].getModeName())) { sel = i; break; }
                 }
             }
             mRxMode.setSelection(sel);
@@ -117,14 +117,14 @@ public class SettingsActivity extends Activity {
         if (res != RESULT_OK || data == null) return;
         String p = data.getStringExtra(FolderPickerActivity.EXTRA_RESULT_PATH);
         if (p == null || p.length() == 0) return;
-        if (req == REQ_RX_DIR && mRxDir != null) mRxDir.setText(p);
-        else if (req == REQ_TX_DIR && mTxDir != null) mTxDir.setText(p);
+        if (req == REQ_RX_DIR && mRxDir != null) mRxDir.setText(visiblePath(p));
+        else if (req == REQ_TX_DIR && mTxDir != null) mTxDir.setText(visiblePath(p));
     }
 
     private void load() {
         try { mAutoSave.setChecked(AppSettings.autoSaveRx(this)); } catch (Throwable ignore) {}
-        try { mRxDir.setText(AppSettings.rxImageDir(this)); } catch (Throwable ignore) {}
-        try { mTxDir.setText(AppSettings.txAudioDir(this)); } catch (Throwable ignore) {}
+        try { mRxDir.setText(visiblePath(AppSettings.rxImageDir(this))); } catch (Throwable ignore) {}
+        try { mTxDir.setText(visiblePath(AppSettings.txAudioDir(this))); } catch (Throwable ignore) {}
         try { mCustomBg.setText(AppSettings.customBackground(this)); } catch (Throwable ignore) {}
         try {
             java.io.File f = StoragePaths.appFilesDir(this);
@@ -180,7 +180,7 @@ public class SettingsActivity extends Activity {
                 }
             } catch (Throwable ignore) {}
             // reflect normalized paths
-            mRxDir.setText(rx); mTxDir.setText(tx);
+            mRxDir.setText(visiblePath(rx)); mTxDir.setText(visiblePath(tx));
             Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
             finish();
         } catch (Throwable t) {
@@ -191,13 +191,13 @@ public class SettingsActivity extends Activity {
     private void resetDefaults() {
         try {
             mAutoSave.setChecked(false);
-            mRxDir.setText(StoragePaths.defaultRxImageDir(this));
-            mTxDir.setText(StoragePaths.defaultTxAudioDir(this));
+            mRxDir.setText(visiblePath(StoragePaths.defaultRxImageDir(this)));
+            mTxDir.setText(visiblePath(StoragePaths.defaultTxAudioDir(this)));
             mBg.setSelection(UiTheme.indexForKey(UiTheme.BG_OLED));
             try {
                 if (mRxMode != null) {
                     for (int i = 0; i < mRxMode.getAdapter().getCount(); i++) {
-                        if ("Robot 72 Color".equals(String.valueOf(mRxMode.getAdapter().getItem(i)))) { mRxMode.setSelection(i); break; }
+                        if ("Robot 36".equals(String.valueOf(mRxMode.getAdapter().getItem(i)))) { mRxMode.setSelection(i); break; }
                     }
                 }
             } catch (Throwable ignore) {}
@@ -210,5 +210,22 @@ public class SettingsActivity extends Activity {
             String v = e.getText() != null ? e.getText().toString().trim() : "";
             return v.length() == 0 ? def : v;
         } catch (Throwable t) { return def; }
+    }
+
+    private String visiblePath(String absPath) {
+        if (absPath == null || absPath.length() == 0) return absPath;
+        try {
+            java.io.File root = android.os.Environment.getExternalStorageDirectory();
+            if (root != null) {
+                String rootPath = root.getAbsolutePath();
+                if (absPath.startsWith(rootPath)) {
+                    String rel = absPath.substring(rootPath.length());
+                    if (rel.startsWith("/")) rel = rel.substring(1);
+                    if (rel.length() == 0) return "/";
+                    return rel;
+                }
+            }
+        } catch (Throwable ignore) {}
+        return absPath;
     }
 }

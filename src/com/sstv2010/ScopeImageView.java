@@ -1,12 +1,18 @@
 package com.sstv2010;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.drawable.Drawable;
+import android.graphics.Rect;
+import android.os.Build;
 import android.util.AttributeSet;
-import android.widget.ImageView;
+import android.view.View;
 
-public class ScopeImageView extends ImageView {
+public class ScopeImageView extends View {
+    private Bitmap mBitmap;
+    private final Rect mSrc = new Rect();
+    private final Rect mDst = new Rect();
+
     public ScopeImageView(Context c) {
         super(c);
         init();
@@ -23,27 +29,32 @@ public class ScopeImageView extends ImageView {
     }
 
     private void init() {
-        setScaleType(ScaleType.MATRIX);
-        setImageMatrix(null);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB) {
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
+    }
+
+    public void setScopeBitmap(Bitmap bm) {
+        mBitmap = bm;
+        invalidate();
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
-        Drawable d = getDrawable();
-        if (d == null) return;
-        float bw = d.getIntrinsicWidth();
-        float bh = d.getIntrinsicHeight();
-        if (bw <= 0f || bh <= 0f) return;
-        float vw = getWidth();
-        float vh = getHeight();
-        if (vw <= 0f || vh <= 0f) return;
-        float scale = vw / bw;
-        float sh = bh * scale;
-        float dy = vh - sh; // bottom-align: new pixels start at bottom
-        canvas.save();
-        canvas.translate(0f, dy);
-        canvas.scale(scale, scale);
-        d.draw(canvas);
-        canvas.restore();
+        Bitmap bm = mBitmap;
+        if (bm == null) return;
+        int vw = getWidth();
+        int vh = getHeight();
+        int bw = bm.getWidth();
+        int bh = bm.getHeight();
+        if (bw <= 0 || bh <= 0 || vw <= 0 || vh <= 0) return;
+        float scale = vw / (float) bw;
+        int scaledH = (int) (bh * scale);
+        int top = vh - scaledH; // bottom-align: new pixels start at bottom
+        if (top < 0) top = 0;
+        mSrc.set(0, 0, bw, bh);
+        mDst.set(0, top, vw, top + scaledH);
+        if (mDst.bottom > vh) mDst.bottom = vh;
+        canvas.drawBitmap(bm, mSrc, mDst, null);
     }
 }

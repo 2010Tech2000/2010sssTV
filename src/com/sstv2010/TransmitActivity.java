@@ -18,6 +18,7 @@ import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.util.Log;
 
 import java.io.InputStream;
 
@@ -90,7 +91,7 @@ private boolean mPlaceholder;
             mMode.setAdapter(adapter);
             mMode.setSelection(def);
             mMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
-                public void onItemSelected(AdapterView p, View v, int pos, long id){ rescaleForMode(); resetProgressUi(); }
+                public void onItemSelected(AdapterView p, View v, int pos, long id){ rescaleForMode(); if (!mPlaceholder) resetProgressUi(); }
                 public void onNothingSelected(AdapterView p){}
             });
 
@@ -103,6 +104,7 @@ private boolean mPlaceholder;
             mStopBtn.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ stopTx(); } });
 refreshButtons();
 tryLoadPlaceholder();
+setContainerAspect();
 setStatus("Insert an image to begin.");
         } catch (Throwable e) {
             android.util.Log.e("SSTVAndroid2", "TX onCreate", e);
@@ -131,7 +133,17 @@ private void tryLoadPlaceholder() {
     }
     try { Bitmap b = BitmapFactory.decodeFile("/system/media/wallpapers/default_wallpaper.jpg"); if (b != null) cands.add(new android.graphics.drawable.BitmapDrawable(b)); } catch (Throwable ignore) {}
     try { Bitmap b = BitmapFactory.decodeFile("/system/media/wallpapers/default_wallpaper.png"); if (b != null) cands.add(new android.graphics.drawable.BitmapDrawable(b)); } catch (Throwable ignore) {}
-    if (cands.isEmpty()) return;
+    if (cands.isEmpty()) {
+        if (mImage != null) {
+            mImage.setImageBitmap(null);
+            mImage.setBackgroundColor(0xFF000000);
+            mImage.setVisibility(View.VISIBLE);
+        }
+        mPlaceholder = false;
+        refreshButtons();
+        if (mImage != null) mImage.setVisibility(View.VISIBLE);
+        return;
+    }
     java.util.Collections.shuffle(cands);
     for (int i = 0; i < cands.size(); i++) {
         Object o = cands.get(i);
@@ -158,6 +170,16 @@ private void tryLoadPlaceholder() {
             rescaleForMode();
             if (mImage != null) mImage.setAlpha(255);
             refreshButtons();
+            if (mUnsent != null && mImageContainer != null) {
+                mUnsent.setVisibility(View.VISIBLE);
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mUnsent.getLayoutParams();
+                lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+                lp.leftMargin = 0;
+                lp.topMargin = 0;
+                lp.width = FrameLayout.LayoutParams.MATCH_PARENT;
+                lp.height = FrameLayout.LayoutParams.MATCH_PARENT;
+                mUnsent.setLayoutParams(lp);
+            }
             return;
         } catch (Throwable ignore) {}
     }
@@ -220,6 +242,29 @@ if (raw != null) {
             if (mImage != null) mImage.setImageBitmap(mBitmap);
             if (!mBusy) setStatus("Ready (" + wh[0] + "x" + wh[1] + ")");
         } catch(Throwable t){ setStatus("Scale error: "+t); }
+        setContainerAspect();
+    }
+
+    private void setContainerAspect() {
+        if (mImageContainer == null || mMode == null || mModes == null) return;
+        final int idx = mMode.getSelectedItemPosition();
+        if (idx < 0) return;
+        int w = mImageContainer.getWidth();
+        if (w <= 0) {
+            mImageContainer.post(new Runnable(){ public void run(){ setContainerAspect(); } });
+            return;
+        }
+        Class cls = modeClassAt(idx);
+        com.sstv2010.ModeInterfaces.ModeSize sz = cls==null?null:(com.sstv2010.ModeInterfaces.ModeSize) cls.getAnnotation(com.sstv2010.ModeInterfaces.ModeSize.class);
+        int mw = sz!=null?sz.width():320;
+        int mh = sz!=null?sz.height():256;
+        if (mw <= 0 || mh <= 0) return;
+        int h = Math.round(w * ((float)mh) / ((float)mw));
+        android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) mImageContainer.getLayoutParams();
+        if (lp != null && lp.height != h) {
+            lp.height = h;
+            mImageContainer.setLayoutParams(lp);
+        }
     }
 
     private void refreshButtons() {
@@ -229,7 +274,7 @@ if (raw != null) {
     else { mInsert.setVisibility(has ? View.GONE : View.VISIBLE); mInsert.setEnabled(!mBusy); }
 }
 if (mReplace != null) mReplace.setEnabled(has && !mBusy && !mPlaceholder);
-        if (mImage != null) mImage.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
+        if (mImage != null) mImage.setVisibility(View.VISIBLE);
         if (mMode != null) mMode.setEnabled(!mBusy);
         if (mIdleActions != null) mIdleActions.setVisibility(mBusy ? View.GONE : View.VISIBLE);
         if (mStopBtn != null) mStopBtn.setVisibility(mBusy ? View.VISIBLE : View.GONE);
@@ -496,6 +541,6 @@ if (mPlaceholder && mImage != null) mImage.setAlpha(255);
 
     private void setStatus(final String s){ if (mStatus!=null) mStatus.setText(s); }
     private void toast(final String s){ Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
-    protected void onResume(){ super.onResume(); UiTheme.applyGlobalBackground(this); }
+    protected void onResume(){ super.onResume(); UiTheme.applyGlobalBackground(this); setContainerAspect(); }
     protected void onDestroy(){ mStop = true; stopTicker(); super.onDestroy(); }
 }

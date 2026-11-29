@@ -55,7 +55,7 @@ public class Robot_36_Color extends BaseMode {
 
 	@Override
 	public String getName() {
-		return "Robot 36 Color";
+		return "Robot 36";
 	}
 
 	@Override

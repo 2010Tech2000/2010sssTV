@@ -36,25 +36,31 @@
             android:text="Save"
             android:textColor="#FF000000" />
       </LinearLayout>
+      <TextView android:id="@+id/rx_status" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="Listening..." android:textSize="12sp" android:textColor="#FFFFFFFF" android:paddingTop="4dp" />
+      <TextView android:id="@+id/rx_mode" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="auto" android:textSize="12sp" android:textColor="#FFFFFFFF" />
     </LinearLayout>
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="#101010"
-        android:padding="2dp">
-      <ImageView android:id="@+id/rx_image"
+        android:padding="1dp"
+        android:background="#FFFFFFFF"
+        android:layout_marginBottom="6dp"
+        android:gravity="center_vertical">
+      <FrameLayout
           android:layout_width="wrap_content"
-          android:layout_height="96dp"
-          android:scaleType="fitCenter"
-          android:adjustViewBounds="true" />
-    </FrameLayout>
+          android:layout_height="wrap_content"
+          android:background="#FF000000">
+        <ImageView android:id="@+id/rx_image"
+            android:layout_width="wrap_content"
+            android:layout_height="130dp"
+            android:scaleType="fitCenter"
+            android:adjustViewBounds="true" />
+      </FrameLayout>
+    </LinearLayout>
   </LinearLayout>
 
-  <TextView android:id="@+id/rx_status" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="Listening..." android:textSize="12sp" android:textColor="#FFFFFFFF" />
-  <TextView android:id="@+id/rx_mode" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="Mode: auto" android:textSize="12sp" android:textColor="#FFFFFFFF" />
-
   <FrameLayout android:layout_width="fill_parent" android:layout_height="0dp" android:layout_weight="1" android:background="#000000">
-    <com.sstv2010.ScopeImageView android:id="@+id/rx_scope" android:layout_width="fill_parent" android:layout_height="fill_parent" android:adjustViewBounds="true" />
+    <com.sstv2010.ScopeImageView android:id="@+id/rx_scope" android:layout_width="fill_parent" android:layout_height="fill_parent" />
   </FrameLayout>
 </LinearLayout>
