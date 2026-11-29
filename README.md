@@ -64,19 +64,27 @@ The settings page has all the settings for the app:
 ## Features only here:
 This app has code from other open source SSTV projects. The code has been ported to work on android 2, edited to be easier with added QOL changes. The app is in beta, but it already has its own features. **Compared to [SSTVEncoder2](https://github.com/olgamiller/SSTVEncoder2) and [Robot36](https://play.google.com/store/apps/details?id=xdsopl.robot36&hl=lt&pli=1).**
 - Stopping encoding stops audio right at that moment. SSTVEncoder2 processed audio in large bits, and the current one continued playing until it was finished, sometimes taking up to a second or 2 to stop.
-- A smoother encoding status bar, as a result it's more accurate. _Currently not fully, to be fixed_
+- A smoother encoding status bar, as a result it's more accurate. _Currently not fully accurate, to be fixed_
 Some other not so important features:
 - An image preview window on receive page. Indicates how much of the image is left based on the modes aspect ratio.
 - Themes. Robot36 (on play store) does have a better equivalent using material UI.
 Expect more later!
 
 ## Plans:
-- Make a version that works on modern android (including above 12). Using latest Material UI.
+- ~~Make a version that works on modern android (including above 12). Using latest Material UI.~~ Made the main branch work on android 12+.
 - Make a clone for J2ME (or at least symbian)
 - support for opening more audio files.
 - Refresh/overhaul the code to be cleaner and simpler.
 - A mode for super weak devices so they could decode images at the right speed. The galaxy 5 is not capable enough, but a working demo has been achieved previously (around of making `v0.5`).
-- Fix black bars on editor and get white outlines on TX.
+- Fix black bars on editor ~~and get white outlines on TX.~~
+- fix image containers in editors
+- Add menus on all pages with options.
+  - Force decoding mode
+- Upgrade main page: Add images to buttons, decoding starts as soon as the app is opened.
+- Add a project web page which will also be accesible from the app.
+- Upgrade how all pages react to changed screen orientation. (including better tablet support)
+- Create a 2010sssTV only special code to be played before transmitting an image, and the decoder to recognize it. this will help the auto-detecting to work with weak signals.
+
 
 ## Credits and licensing
 This project incorporates code from Apache License 2.0 licensed sources:
