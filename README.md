@@ -1,7 +1,9 @@
 ﻿# 2010sssTV
 <img width="100%" height="auto" alt="20261122_135300" src="https://github.com/user-attachments/assets/a2a5809b-a75c-4402-8fea-efa17707c57f" />
 
-<div align="right"> <img src="https://img.shields.io/badge/Android-2.1%2B-brightgreen.svg?style=flat&color=green" alt="Android 2.1+" /> <a href="https://github.com/2010Tech2000/2010sssTV/releases"><img src="https://img.shields.io/github/release/2010Tech2000/2010sssTV?style=flat&color=green" /></a> <img src="https://img.shields.io/github/repo-size/2010Tech2000/2010sssTV?style=flat&color=lightgrey"/> <img src="https://img.shields.io/github/downloads/2010Tech2000/2010sssTV/total?style=flat&color=lightgrey" /> </div>
+<div align="right"> 
+  <img src="https://img.shields.io/badge/Android-2.1%2B-brightgreen.svg?style=flat&color=green" alt="Android 2.1+" /> <a href="https://github.com/2010Tech2000/2010sssTV/releases"><img src="https://img.shields.io/github/release/2010Tech2000/2010sssTV?style=flat&color=green" /></a> <img src="https://img.shields.io/github/repo-size/2010Tech2000/2010sssTV?style=flat&color=lightgrey"/> <img src="https://img.shields.io/github/downloads/2010Tech2000/2010sssTV/total?style=flat&color=lightgrey" /> 
+</div>
 
 **2010sssTV** is an app which allows you to do SSTV stuff on a device with **android older than 4.0.3**. The app lets you to both **send and receive SSTV images** through the device's speaker/mic or aux jack (also probably with Bluetooth speakers/headphones). Also has a built in simple image editor to edit text, crop and rotate and stretch. A settings page with options to toggle image auto-save (when received) and setting the default locations to save the files, also setting a background color to your preference. (by the time of writing this) The app is around 150 kilobytes, uses android's available drawables and APIs, almost no preloaded assets in the app (biggest exception being the app icon). Previously there was not a single SSTV app which worked on android 2, me being a 2010s tech enthusiast, took it into my own hands and made my own app. Biggest downside of this project is that it's heavily vibecoded.
 
