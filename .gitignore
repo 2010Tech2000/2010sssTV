@@ -3,6 +3,9 @@ bin/
 gen/
 out/
 build/
+_site/
+__pycache__/
+*.py[cod]
 
 # Local / signing (do not commit)
 local.properties
