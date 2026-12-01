@@ -285,7 +285,7 @@ if (mReplace != null) mReplace.setEnabled(has && !mBusy && !mPlaceholder);
         if (mMode != null) mMode.setEnabled(!mBusy);
         if (mIdleActions != null) mIdleActions.setVisibility(mBusy ? View.GONE : View.VISIBLE);
         if (mStopBtn != null) mStopBtn.setVisibility(mBusy ? View.VISIBLE : View.GONE);
-        setEnabledSafe(mEdit, true);
+        setEnabledSafe(mEdit, has && !mBusy && !mPlaceholder);
         setEnabledSafe(mPlay, has && !mBusy);
         setEnabledSafe(mSaveWav, has && !mBusy);
         if (mStopBtn != null) mStopBtn.setEnabled(mBusy);

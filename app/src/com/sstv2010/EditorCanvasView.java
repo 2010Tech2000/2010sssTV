@@ -190,9 +190,15 @@ public class EditorCanvasView extends View {
         Path p = new Path(); p.addRect(mImgRect, Path.Direction.CW); p.addRect(r, Path.Direction.CCW);
         c.drawPath(p, mDimPaint);
         c.drawRect(r, mCropPaint);
-        drawHandle(c, r.left, r.top); drawHandle(c, r.right, r.top); drawHandle(c, r.left, r.bottom); drawHandle(c, r.right, r.bottom);
+        drawHandle(c, r.left, r.top, true, true); drawHandle(c, r.right, r.top, false, true);
+        drawHandle(c, r.left, r.bottom, true, false); drawHandle(c, r.right, r.bottom, false, false);
     }
-    private void drawHandle(Canvas c, float x, float y) { Paint h=new Paint(); h.setColor(Color.GREEN); c.drawRect(x-8,y-8,x+8,y+8,h); }
+    private void drawHandle(Canvas c, float x, float y, boolean left, boolean top) {
+        Paint h=new Paint(); h.setColor(Color.GREEN);
+        float l = left ? x : x-8f;
+        float t = top ? y : y-8f;
+        c.drawRect(l, t, l+8f, t+8f, h);
+    }
 
     public boolean onTouchEvent(MotionEvent ev) {
         if (mBase == null) return false;
