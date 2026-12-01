@@ -25,7 +25,7 @@ public class EditImageActivity extends Activity {
     private static final int DEF_FONT = 0;  // Default
 
     private EditorCanvasView mCanvas;
-    private View mPanelText, mPanelCrop;
+    private View mPanelText, mPanelCrop, mImageContainer, mImageWrapper;
     private EditText mTextValue;
     private SeekBar mSize, mStroke;
     private Spinner mColor, mFont;
@@ -53,6 +53,9 @@ public class EditImageActivity extends Activity {
             mCanvas = (EditorCanvasView) findViewById(R.id.ed_canvas);
             mPanelText = findViewById(R.id.panel_text);
             mPanelCrop = findViewById(R.id.panel_crop);
+            mImageContainer = findViewById(R.id.ed_image_container);
+            mImageWrapper = findViewById(R.id.ed_image_wrapper);
+            mImageContainer.post(new Runnable(){ public void run(){ setContainerAspect(); } });
             mTextValue = (EditText) findViewById(R.id.ed_text_value);
             mSize = (SeekBar) findViewById(R.id.ed_text_size);
             mStroke = (SeekBar) findViewById(R.id.ed_text_stroke);
@@ -392,5 +395,33 @@ bind(R.id.ed_flip_v, new View.OnClickListener(){ public void onClick(View v){ mC
             setResult(RESULT_OK);
             finish();
         } catch (Throwable t){ Toast.makeText(this, "Save edit error: "+t, Toast.LENGTH_LONG).show(); }
+    }
+
+    private void setContainerAspect() {
+        if (mImageContainer == null || mCanvas == null || mImageWrapper == null) return;
+        int screenH = mImageContainer.getContext().getResources().getDisplayMetrics().heightPixels;
+        float density = mImageContainer.getContext().getResources().getDisplayMetrics().density;
+        int reservedBottom = (int)(260 * density);
+        int maxH = screenH - reservedBottom;
+        if (maxH < 100) maxH = 100;
+        int containerH = maxH;
+        int containerW = Math.round(containerH * ((float)mTargetW) / ((float)mTargetH));
+        int displayW = mImageContainer.getContext().getResources().getDisplayMetrics().widthPixels;
+        // Never use full screen width — cap at ~80% so image never bleeds to edges
+        int maxW = (int)(displayW * 0.8f);
+        if (containerW > maxW) {
+            containerW = maxW;
+            containerH = Math.round(containerW * ((float)mTargetH) / ((float)mTargetW));
+        }
+        android.widget.LinearLayout.LayoutParams wlp = new android.widget.LinearLayout.LayoutParams(containerW, containerH);
+        wlp.gravity = android.view.Gravity.CENTER;
+        mImageWrapper.setLayoutParams(wlp);
+        android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(containerW, containerH);
+        mImageContainer.setLayoutParams(clp);
+        android.widget.FrameLayout.LayoutParams flp = new android.widget.FrameLayout.LayoutParams(containerW, containerH);
+        flp.gravity = android.view.Gravity.CENTER;
+        mCanvas.setLayoutParams(flp);
+        mCanvas.setPreviewMode(mTargetW, mTargetH, true);
+        mImageWrapper.requestLayout();
     }
 }

@@ -260,6 +260,13 @@ if (raw != null) {
         int mh = sz!=null?sz.height():256;
         if (mw <= 0 || mh <= 0) return;
         int h = Math.round(w * ((float)mh) / ((float)mw));
+        // Cap at available space: screen height minus estimated bottom controls height
+        int screenH = mImageContainer.getContext().getResources().getDisplayMetrics().heightPixels;
+        float density = mImageContainer.getContext().getResources().getDisplayMetrics().density;
+        int reservedBottom = (int)(200 * density); // buttons, spinner, progress, status, padding
+        int maxH = screenH - reservedBottom;
+        if (maxH < 120) maxH = 120;
+        if (h > maxH) h = maxH;
         android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) mImageContainer.getLayoutParams();
         if (lp != null && lp.height != h) {
             lp.height = h;
@@ -278,7 +285,7 @@ if (mReplace != null) mReplace.setEnabled(has && !mBusy && !mPlaceholder);
         if (mMode != null) mMode.setEnabled(!mBusy);
         if (mIdleActions != null) mIdleActions.setVisibility(mBusy ? View.GONE : View.VISIBLE);
         if (mStopBtn != null) mStopBtn.setVisibility(mBusy ? View.VISIBLE : View.GONE);
-        setEnabledSafe(mEdit, has && !mBusy && !mPlaceholder);
+        setEnabledSafe(mEdit, true);
         setEnabledSafe(mPlay, has && !mBusy);
         setEnabledSafe(mSaveWav, has && !mBusy);
         if (mStopBtn != null) mStopBtn.setEnabled(mBusy);
@@ -339,17 +346,18 @@ if (mReplace != null) mReplace.setEnabled(has && !mBusy && !mPlaceholder);
             AudioOutput ao = mAudioOut;
             if (ao != null) ao.finish(true);
         } catch (Throwable ignore) { }
+        // UI reset immediately for responsive stop button
+        mBusy = false; mPaused = false; mSavingWav = false; mCurrentMode = null; mAudioMode = false;
+        mAudioOut = null;
         try { if (mProgress != null) mProgress.setProgress(0); } catch (Throwable ignore) { }
         try { if (mProgressText != null) mProgressText.setText("0%"); } catch (Throwable ignore) { }
         try { applyMask(0f, false); } catch (Throwable ignore) { }
         try { setStatus("Stopped  Elapsed 0:00 | Remaining --:--"); } catch (Throwable ignore) { }
+        try { refreshButtons(); } catch (Throwable ignore) { }
         final Thread t = mTxThread;
         if (t != null && t != Thread.currentThread()) {
             try { t.interrupt(); } catch (Throwable ignore) { }
         }
-        // UI reset immediately; worker thread finalizes state if still running
-        mBusy = false; mPaused = false; mSavingWav = false; mCurrentMode = null; mAudioOut = null; mAudioMode = false;
-        try { refreshButtons(); } catch (Throwable ignore) { }
     }
 
     private IMode makeMode(IOutput out) {
@@ -462,8 +470,10 @@ if (mPlaceholder && mImage != null) mImage.setAlpha(255);
             public void run() {
                 String err = null; boolean stopped = false;
                 try {
-                    mode.init();
-                    try { mTotalSamples = mode.getTotalSamples(); } catch(Throwable ignore){}
+                    if (!mStop) {
+                        mode.init();
+                        try { mTotalSamples = mode.getTotalSamples(); } catch(Throwable ignore){}
+                    }
                     while (!mStop) {
                         if (!mode.process()) break;
                         try { mCurrentLine = mode.getCurrentLine(); } catch(Throwable ignore){}
@@ -483,16 +493,17 @@ if (mPlaceholder && mImage != null) mImage.setAlpha(255);
                         }
                     }
                 } catch (final Throwable e) { err = String.valueOf(e); }
+                final Thread self = Thread.currentThread();
                 final String ferr = err; final boolean fstop = stopped;
                 mHandler.post(new Runnable(){ public void run(){
                     try{
                         stopTicker();
-                        mBusy=false; mPaused=false; mCurrentMode=null; mSavingWav=false;
-                        if (mStop) {
-                            // already reset by stopTx; avoid overwriting with stale/delayed values
-                        } else {
+                        if (!mStop) {
+                            // Normal completion: stop was NOT pressed
+                            mBusy = false;
+                            mPaused=false; mCurrentMode=null; mSavingWav=false;
                             long total = mTotalSamples>0?mTotalSamples:mSamplesWritten;
-                            if (ferr==null && !fstop) {
+                            if (ferr==null) {
                                 mSamplesWritten = total; mCurrentLine = mTotalLines;
                                 if (mProgress!=null) mProgress.setProgress(1000);
                                 if (mProgressText!=null) mProgressText.setText("100%");
@@ -501,17 +512,20 @@ if (mPlaceholder && mImage != null) mImage.setAlpha(255);
                                 if (saveWav && mWavCtx != null) {
                                     try { StoragePaths.scanFile(TransmitActivity.this, mWavCtx.getFile(), "audio/wav"); } catch(Throwable ignore){}
                                 }
-                            } else if (fstop) {
-                                if (mProgress!=null) mProgress.setProgress(0);
-                                if (mProgressText!=null) mProgressText.setText("0%");
-                                applyMask(0f, false);
-                                setStatus("Stopped  Elapsed 0:00 | Remaining --:--");
                             } else {
                                 applyMask(0f, false);
                                 setStatus("Error: " + ferr);
                             }
+                            mAudioOut = null; mAudioMode = false;
+                        } else {
+                            // Stop was pressed: mode.finish(true) already released AudioOutput.
+                            // Only clear state if no new transmission started.
+                            if (!mBusy) {
+                                mPaused=false; mCurrentMode=null; mSavingWav=false;
+                                mAudioOut = null; mAudioMode = false;
+                            }
                         }
-                        mAudioOut = null; mAudioMode = false; mTxThread = null;
+                        if (mTxThread == self) mTxThread = null;
                         refreshButtons();
                     }catch(Throwable ignore){}
                 }});
