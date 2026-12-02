@@ -1,5 +1,5 @@
 ﻿# 2010sssTV
-<img width="100%" height="auto" alt="20261122_135300" src="https://github.com/user-attachments/assets/a2a5809b-a75c-4402-8fea-efa17707c57f" />
+<img width="100%" height="auto" alt="20261122_135300" src="https://github.com/user-attachments/assets/5d8441a8-eb70-46e8-9534-e5c13d81aede" />
 
 <div align="right"> 
   <img src="https://img.shields.io/badge/Android-2.1%2B-brightgreen.svg?style=flat&color=green" alt="Android 2.1+" /> <a href="https://github.com/2010Tech2000/2010sssTV/releases"><img src="https://img.shields.io/github/release/2010Tech2000/2010sssTV?style=flat&color=green" /></a> <img src="https://img.shields.io/github/repo-size/2010Tech2000/2010sssTV?style=flat&color=lightgrey"/> <img src="https://img.shields.io/github/downloads/2010Tech2000/2010sssTV/total?style=flat&color=lightgrey" /> 
