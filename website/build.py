@@ -19,6 +19,35 @@ GITHUB_API = (
     f"https://api.github.com/repos/{OWNER}/{REPO}/releases"
 )
 
+STYLESHEETS = (
+    (
+        "style.css",
+        "http://2010tech.page.gd/style.css",
+        "https://2010tech.neocities.org/style.css",
+    ),
+    (
+        "themes/theme-dark.css",
+        "http://2010tech.page.gd/themes/theme-dark.css",
+        "https://2010tech.neocities.org/themes/theme-dark.css",
+    ),
+)
+STYLE_BACKUP_DIR = ROOT / "website" / "style-backups"
+
+STYLESHEET_FALLBACK_SCRIPT = r"""
+function siteStylesheetFallback(link) {
+    var mirrorUrl = link.getAttribute("data-mirror-url");
+
+    if (mirrorUrl) {
+        link.removeAttribute("data-mirror-url");
+        link.href = mirrorUrl;
+        return;
+    }
+
+    link.onerror = null;
+    link.href = link.getAttribute("data-local-url");
+}
+"""
+
 THEME_INITIALIZER = r"""
 var siteThemeControl = (function () {
     var root = document.documentElement;
@@ -165,10 +194,19 @@ def page(title, content, root_path):
     <meta http-equiv="Content-Type"
           content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script type="text/javascript">
+    {STYLESHEET_FALLBACK_SCRIPT}
+    </script>
     <link rel="stylesheet" type="text/css"
-          href="https://2010tech.page.gd/style.css">
+        href="{STYLESHEETS[0][1]}"
+        data-mirror-url="{STYLESHEETS[0][2]}"
+        data-local-url="{root_path}style.css"
+        onerror="siteStylesheetFallback(this)">
     <link rel="stylesheet" type="text/css"
-          href="https://2010tech.page.gd/themes/theme-dark.css">
+        href="{STYLESHEETS[1][1]}"
+        data-mirror-url="{STYLESHEETS[1][2]}"
+        data-local-url="{root_path}themes/theme-dark.css"
+        onerror="siteStylesheetFallback(this)">
     <link rel="stylesheet" type="text/css"
           href="{root_path}theme-fallback.css">
     <script type="text/javascript">
@@ -426,7 +464,45 @@ def build_home():
     write_page("", "Home", content)
 
 
+def refresh_stylesheet_backups():
+    for relative_path, primary_url, _ in STYLESHEETS:
+        backup_path = STYLE_BACKUP_DIR / relative_path
+
+        try:
+            with urllib.request.urlopen(primary_url, timeout=20) as response:
+                stylesheet = response.read()
+            if not stylesheet:
+                raise ValueError("empty stylesheet response")
+        except (OSError, urllib.error.URLError, ValueError) as error:
+            if backup_path.is_file():
+                print(
+                    f"Could not refresh {relative_path}; "
+                    "keeping the existing backup."
+                )
+            else:
+                print(f"No backup available for {relative_path}: {error}")
+            continue
+
+        backup_path.parent.mkdir(parents=True, exist_ok=True)
+        backup_path.write_bytes(stylesheet)
+        print(f"Updated stylesheet backup: {relative_path}")
+
+
+def copy_stylesheet_backups():
+    for relative_path, _, _ in STYLESHEETS:
+        backup_path = STYLE_BACKUP_DIR / relative_path
+        if not backup_path.is_file():
+            continue
+
+        output_path = OUTPUT / relative_path
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(backup_path, output_path)
+
+
 def main():
+    print("Refreshing stylesheet backups...")
+    refresh_stylesheet_backups()
+
     print("Fetching GitHub releases...")
     releases = get_releases()
 
@@ -451,6 +527,7 @@ def main():
         css.read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    copy_stylesheet_backups()
 
     (OUTPUT / ".nojekyll").write_text("", encoding="utf-8")
 
