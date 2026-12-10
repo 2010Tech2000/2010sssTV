@@ -22,11 +22,13 @@ GITHUB_API = (
 STYLESHEETS = (
     (
         "style.css",
+        "https://2010tech.page.gd/style.css",
         "http://2010tech.page.gd/style.css",
         "https://2010tech.neocities.org/style.css",
     ),
     (
         "themes/theme-dark.css",
+        "https://2010tech.page.gd/themes/theme-dark.css",
         "http://2010tech.page.gd/themes/theme-dark.css",
         "https://2010tech.neocities.org/themes/theme-dark.css",
     ),
@@ -35,7 +37,14 @@ STYLE_BACKUP_DIR = ROOT / "website" / "style-backups"
 
 STYLESHEET_FALLBACK_SCRIPT = r"""
 function siteStylesheetFallback(link) {
+    var httpUrl = link.getAttribute("data-http-url");
     var mirrorUrl = link.getAttribute("data-mirror-url");
+
+    if (window.location.protocol !== "https:" && httpUrl) {
+        link.removeAttribute("data-http-url");
+        link.href = httpUrl;
+        return;
+    }
 
     if (mirrorUrl) {
         link.removeAttribute("data-mirror-url");
@@ -199,12 +208,14 @@ def page(title, content, root_path):
     </script>
     <link rel="stylesheet" type="text/css"
         href="{STYLESHEETS[0][1]}"
-        data-mirror-url="{STYLESHEETS[0][2]}"
+        data-http-url="{STYLESHEETS[0][2]}"
+        data-mirror-url="{STYLESHEETS[0][3]}"
         data-local-url="{root_path}style.css"
         onerror="siteStylesheetFallback(this)">
     <link rel="stylesheet" type="text/css"
         href="{STYLESHEETS[1][1]}"
-        data-mirror-url="{STYLESHEETS[1][2]}"
+        data-http-url="{STYLESHEETS[1][2]}"
+        data-mirror-url="{STYLESHEETS[1][3]}"
         data-local-url="{root_path}themes/theme-dark.css"
         onerror="siteStylesheetFallback(this)">
     <link rel="stylesheet" type="text/css"
@@ -465,7 +476,7 @@ def build_home():
 
 
 def refresh_stylesheet_backups():
-    for relative_path, primary_url, _ in STYLESHEETS:
+    for relative_path, primary_url, _, _ in STYLESHEETS:
         backup_path = STYLE_BACKUP_DIR / relative_path
 
         try:
@@ -489,7 +500,7 @@ def refresh_stylesheet_backups():
 
 
 def copy_stylesheet_backups():
-    for relative_path, _, _ in STYLESHEETS:
+    for relative_path, _, _, _ in STYLESHEETS:
         backup_path = STYLE_BACKUP_DIR / relative_path
         if not backup_path.is_file():
             continue
