@@ -200,6 +200,7 @@ def page(title, content, root_path):
 <html class="theme-dark">
 <head>
     <title>{title} - 2010sssTV</title>
+    <link rel="icon" type="image/png" href="http://2010tech.page.gd/icons/2010sssTV.png">
     <meta http-equiv="Content-Type"
           content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
